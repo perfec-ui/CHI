@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your cart</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+  :root{
+    --cream:#FBF3E7;
+    --bisque:#ffe4c4;
+    --ink:#1f1b16;
+    --ink-soft:#6b6056;
+    --rust:#a8926f;
+    --rust-deep:#8e7350;
+    --line: rgba(31,27,22,0.10);
+    --card-radius:18px;
+    --good:#3f7350;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+  }
+  a{text-decoration:none;}
+
+  /* ---------- Top bar (same as rest of site) ---------- */
+  .shop-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 40px;
+    background-color: var(--bisque);
+    box-shadow: 0 3px 5px rgba(0,0,0,0.08);
+    position: sticky;
+    top:0;
+    z-index: 500;
+  }
+  .cart-trigger{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background: var(--ink);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:50px;
+    font-size:0.85rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .cart-count{
+    background:#fff;
+    color: var(--ink);
+    font-size:0.7rem;
+    font-weight:700;
+    width:20px; height:20px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sidebar{
+    position: fixed;
+    top:0; right:0;
+    height:100vh;
+    width: 250px;
+    z-index:999;
+    background: whitesmoke;
+    box-shadow: -10px 0 10px rgba(0, 0, 0, 0.1);
+    display: none;
+    flex-direction:column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .sidebar li{ width: 100%; }
+  .sidebar a{ width: 100%; }
+  .sidebar .sidebar-logo{ padding:14px 30px 8px; }
+  .sidebar .sidebar-logo img{ display:block; width:90px; height:auto; }
+  .logo-item img{ display:block; width:80px; height:auto; }
+  nav ul{
+    width:auto;
+    list-style: none;
+    display:flex;
+    justify-content:flex-end;
+    align-items: center;
+    flex:1;
+    gap:8px;
+  }
+  .shop-nav > ul:not(.sidebar) .logo-item{ margin-right:auto; }
+  .shop-nav > ul:not(.sidebar) .logo-item a{ padding-left:0; }
+  .cart-nav-item{ margin-left:16px; flex-shrink:0; }
+  nav li{ height: 50px; }
+  nav a{
+    height: 100%;
+    padding: 0 30px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    color: black;
+  }
+  .sidebar{
+    display: none;
+
+  }
+  ul li:last-child{
+    display: none;
+  }
+  @media(max-width:992px){
+    ul li:last-child{
+      display: block;
+    }
+  }
+  @media(max-width:800px){
+    .shop-nav{ justify-content:space-between; flex-wrap:nowrap; gap:0; padding:12px 16px; }
+    .shop-nav > ul:not(.sidebar){ width:100%; min-width:0; gap:6px; }
+    .hideOnMobile{ display: none; }
+    .logo-item{ display:block; margin-right:auto; height:44px; }
+    .logo-item img{ width:72px; }
+    .logo-item a{ padding:0 4px 0 0; }
+    .cart-nav-item{ height:44px; display:flex; align-items:center; margin-left:0; }
+    .cart-trigger{ gap:6px; padding:9px 11px; }
+  }
+
+  /* ---------- Cart page layout ---------- */
+  .cart-page-wrap{
+    max-width: 720px;
+    margin: 46px auto 100px;
+    padding: 0 20px;
+  }
+  .cart-page-eyebrow{
+    font-size:0.75rem;
+    font-weight:600;
+    letter-spacing: 2.5px;
+    text-transform:uppercase;
+    color: var(--rust-deep);
+    margin-bottom: 18px;
+    display:block;
+  }
+  .cart-page-card{
+    background: #fff;
+    border:1px solid var(--line);
+    border-radius: 22px;
+    overflow:hidden;
+    box-shadow: 0 20px 50px rgba(31,27,22,0.08);
+  }
+
+  .cart-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding: 22px 26px;
+    border-bottom:1px solid var(--line);
+    background: rgba(255,228,196,0.25);
+  }
+  .cart-head h1{
+    font-family:'Playfair Display', serif;
+    font-size:1.4rem;
+    font-weight:700;
+    flex:1;
+  }
+  .back-btn{
+    background: rgba(255,255,255,0.8);
+    border:1px solid var(--line);
+    width:34px; height:34px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--ink);
+    cursor:pointer;
+    font-size:0.9rem;
+  }
+  .back-btn:hover{ background:#fff; }
+  .continue-shopping{
+    font-size:0.8rem;
+    font-weight:600;
+    color: var(--rust-deep);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .continue-shopping:hover{ color: var(--ink); }
+
+  .page-body{ display:flex; flex-direction:column; }
+
+  .cart-items{ padding: 6px 26px; }
+  .cart-line{
+    display:flex;
+    gap:14px;
+    padding: 18px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .cart-line img{
+    width:72px; height:72px;
+    object-fit:cover;
+    border-radius:14px;
+    flex-shrink:0;
+  }
+  .cart-line-info{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:4px;
+  }
+  .cart-line-name{ font-weight:600; font-size:0.98rem; }
+  .cart-line-price{ color: var(--ink-soft); font-size:0.85rem; }
+  .qty-control{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+  .qty-control button{
+    width:26px; height:26px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:#fff;
+    font-size:0.9rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .qty-control span{ font-weight:600; font-size:0.9rem; min-width:16px; text-align:center; }
+  .remove-line{ border:none; background:none; color: var(--ink-soft); font-size:1rem; cursor:pointer; align-self:flex-start; }
+  .remove-line:hover{ color:#b3413c; }
+
+  .empty-cart{ text-align:center; color: var(--ink-soft); padding: 70px 20px; font-size:0.95rem; }
+  .empty-cart i{ font-size:2.4rem; display:block; margin-bottom:14px; color: var(--rust); }
+  .empty-cart a{ display:inline-block; margin-top:18px; background: var(--ink); color:#fff; padding:11px 22px; border-radius:50px; font-weight:600; font-size:0.85rem; }
+  .empty-cart a:hover{ background: var(--rust-deep); }
+
+  .cart-summary{ padding: 22px 26px 28px; border-top:1px solid var(--line); background: rgba(255,255,255,0.6); }
+  .summary-row{ display:flex; justify-content:space-between; font-size:0.92rem; color: var(--ink-soft); margin-bottom:8px; }
+  .summary-row.total{ font-size:1.15rem; font-weight:700; color: var(--ink); margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .checkout-btn{
+    width:100%;
+    background: var(--ink);
+    color:#fff;
+    border:none;
+    padding:15px;
+    border-radius:50px;
+    font-weight:600;
+    font-size:0.98rem;
+    margin-top:16px;
+    cursor:pointer;
+    transition: background 0.2s;
+  }
+  .checkout-btn:hover{ background: var(--rust-deep); }
+  .checkout-btn:disabled{ background: #cfc6b8; cursor:not-allowed; }
+
+  /* ---------- Address form ---------- */
+  .addr-wrap{ padding: 22px 26px 28px; }
+  .addr-intro{ font-size:0.86rem; color: var(--ink-soft); line-height:1.5; margin-bottom: 22px; }
+  .form-group{ margin-bottom: 16px; }
+  .form-group label{
+    display:block; font-size:0.72rem; font-weight:600; letter-spacing:0.6px;
+    text-transform:uppercase; color: var(--rust-deep); margin-bottom:6px;
+  }
+  .form-group input, .form-group select{
+    width:100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background:#fff; font-family:'Inter', sans-serif; font-size:0.92rem; color: var(--ink);
+    outline:none; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus{ border-color: var(--rust-deep); }
+  .form-row-split{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-error{ font-size:0.72rem; color:#b3413c; margin-top:5px; display:none; }
+  .form-group.error input, .form-group.error select{ border-color:#b3413c; }
+  .form-group.error .field-error{ display:block; }
+  .save-addr-btn{
+    width:100%; background: var(--ink); color:#fff; border:none; padding:15px;
+    border-radius:50px; font-weight:600; font-size:0.98rem; margin-top:6px; cursor:pointer;
+  }
+  .save-addr-btn:hover{ background: var(--rust-deep); }
+  @media(max-width:560px){ .form-row-split{ grid-template-columns:1fr; } }
+
+  /* ---------- Review ---------- */
+  .review-wrap{ padding: 22px 26px 28px; }
+  .review-section-title{ font-size:0.72rem; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color: var(--rust-deep); margin: 20px 0 10px; }
+  .review-section-title:first-child{ margin-top:0; }
+  .review-address-box{ background:var(--cream); border:1px solid var(--line); border-radius:14px; padding:16px; font-size:0.88rem; color: var(--ink); line-height:1.6; position:relative; }
+  .review-address-box .edit-addr{ position:absolute; top:14px; right:16px; font-size:0.74rem; font-weight:600; color: var(--rust-deep); background:none; border:none; cursor:pointer; }
+  .review-item{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size:0.9rem; }
+  .review-item:last-child{ border-bottom:none; }
+  .review-item-name{ font-weight:600; }
+  .review-item-qty{ color: var(--ink-soft); font-size:0.8rem; }
+  .review-item-price{ font-weight:600; white-space:nowrap; }
+
+  /* ---------- Payment ---------- */
+  .payment-wrap{ padding: 26px; }
+  .payment-lede{ font-size:0.88rem; color: var(--ink-soft); line-height:1.6; margin-bottom:20px; }
+  .payment-box{ background:var(--cream); border:1px solid var(--line); border-radius:16px; padding: 24px; text-align:center; }
+  .payment-box .bank-name{ font-family:'Playfair Display', serif; font-weight:700; font-size:1.08rem; margin-bottom:14px; }
+  .acct-number{ font-family:'Playfair Display', serif; font-weight:700; font-size:1.9rem; letter-spacing: 1.5px; color: var(--rust-deep); margin-bottom:6px; }
+  .acct-name{ font-size:0.88rem; color: var(--ink-soft); margin-bottom:18px; }
+  .copy-btn{ background: var(--bisque); color: var(--ink); border:none; padding:10px 20px; border-radius:50px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+  .payment-amount-row{ display:flex; justify-content:space-between; margin-top:22px; padding-top:16px; border-top:1px dashed var(--line); font-size:0.98rem; font-weight:700; }
+  .paid-btn{ width:100%; background: var(--good); color:#fff; border:none; padding:15px; border-radius:50px; font-weight:600; font-size:0.98rem; margin-top:22px; cursor:pointer; }
+  .paid-btn:hover{ opacity:0.9; }
+  .paid-btn:disabled{ background: #cfc6b8; cursor:not-allowed; }
+  .paid-btn.sending{ opacity:0.75; cursor:wait; }
+  .payment-note{ font-size:0.74rem; color: var(--ink-soft); text-align:center; margin-top:12px; line-height:1.5; }
+
+  .receipt-section{ margin-top:22px; text-align:left; }
+  .receipt-label{ font-size:0.72rem; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color: var(--rust-deep); margin-bottom:8px; display:block; }
+  .receipt-dropzone{
+    border: 1.5px dashed var(--line); border-radius:14px; background:#fff; padding: 18px;
+    display:flex; align-items:center; gap:12px; cursor:pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  .receipt-dropzone:hover{ border-color: var(--rust-deep); background: rgba(255,228,196,0.15); }
+  .receipt-dropzone i{ font-size:1.4rem; color: var(--rust-deep); }
+  .receipt-dropzone-text{ font-size:0.84rem; color: var(--ink-soft); }
+  .receipt-dropzone-text strong{ color: var(--ink); display:block; font-size:0.88rem; margin-bottom:2px; }
+  #receiptInput{ display:none; }
+  .receipt-preview{ display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line); border-radius:14px; padding: 10px 14px; }
+  .receipt-preview img{ width:52px; height:52px; object-fit:cover; border-radius:10px; flex-shrink:0; }
+  .receipt-preview-info{ flex:1; font-size:0.84rem; color: var(--ink); }
+  .receipt-preview-info span{ display:block; font-size:0.74rem; color: var(--ink-soft); margin-top:2px; }
+  .receipt-remove{ border:none; background:none; color: var(--ink-soft); font-size:1rem; cursor:pointer; }
+  .receipt-remove:hover{ color:#b3413c; }
+  .receipt-error{ font-size:0.76rem; color:#b3413c; margin-top:8px; display:none; }
+  .receipt-error.show{ display:block; }
+
+  /* ---------- Success popup ---------- */
+  .success-overlay{
+    position:fixed; inset:0; background: rgba(31,27,22,0.55); z-index: 1200;
+    display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none;
+    transition: opacity 0.25s ease; padding: 20px;
+  }
+  .success-overlay.open{ opacity:1; pointer-events:all; }
+  .success-box{
+    background: var(--cream); border-radius:20px; max-width: 360px; width:100%;
+    padding: 34px 28px 28px; text-align:center; transform: translateY(14px) scale(0.97);
+    transition: transform 0.25s ease; box-shadow: 0 24px 50px rgba(31,27,22,0.25);
+  }
+  .success-overlay.open .success-box{ transform: translateY(0) scale(1); }
+  .success-icon{ width:64px; height:64px; border-radius:50%; background: var(--good); color:#fff; font-size:1.8rem; display:flex; align-items:center; justify-content:center; margin: 0 auto 18px; }
+  .success-box h3{ font-family:'Playfair Display', serif; font-weight:700; font-size:1.3rem; margin-bottom:10px; }
+  .success-box p{ font-size:0.86rem; color: var(--ink-soft); line-height:1.6; margin-bottom:22px; }
+  .success-box button{ width:100%; background: var(--ink); color:#fff; border:none; padding:13px; border-radius:50px; font-weight:600; font-size:0.9rem; cursor:pointer; transition: background 0.2s; }
+  .success-box button:hover{ background: var(--rust-deep); }
+
+  .toast{
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color:#fff; padding: 12px 22px; border-radius:50px;
+    font-size:0.85rem; font-weight:500; opacity:0; pointer-events:none; transition: 0.3s ease;
+    z-index: 1000; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+  <nav class="shop-nav">
+    <ul class="sidebar">
+      <li class="sidebar-logo"><a href="index.html"><img src="ch1-removebg-preview.png" alt="CHIBUTTER home"></a></li>
+      <li onclick="hidesidebar()"><a href="#"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg></a></li>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="product.html">Product</a></li>
+    </ul>
+    <ul>
+      <li class="logo-item"><a href="index.html"><img src="ch1-removebg-preview.png" alt="CHIBUTTER home"></a></li>
+      <li class="hideOnMobile"><a href="index.html">Home</a></li>
+      <li class="hideOnMobile"><a href="about.html">About</a></li>
+      <li class="hideOnMobile"><a href="product.html">Product</a></li>
+      <li class="cart-nav-item">
+        <a class="cart-trigger" href="cart.html" aria-label="Cart">
+          <i class="bi bi-bag"></i>
+          Cart
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+      </li>
+      <li onclick="showSidebar()"><a href="#"><svg xmlns="http://www.w3.org/2000/svg" height="26px" viewBox="0 -960 960 960" width="26px" fill="#000"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg></a></li>
+    </ul>
+  </nav>
+
+  <main class="cart-page-wrap">
+    <span class="cart-page-eyebrow">Checkout</span>
+    <div class="cart-page-card">
+      <div class="cart-head">
+        <button class="back-btn" id="backBtn" onclick="goBack()" style="display:none;"><i class="bi bi-arrow-left"></i></button>
+        <h1 id="pageTitle">Your cart</h1>
+        <a class="continue-shopping" href="product.html"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+      </div>
+      <div class="page-body" id="pageBody">
+        <!-- rendered by JS depending on step -->
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-box">
+      <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+      <h3>Your payment has been received</h3>
+      <p>We've sent your receipt to our team for confirmation. We'll start preparing your order shortly.</p>
+      <button onclick="closeSuccessModal()">Done</button>
+    </div>
+  </div>
+
+<script>
+  // ---- Product data (same list as product.html, needed to look up cart items) ----
+  const PRODUCTS = [
+    { id:'p1', name:'Peanut king', rank:'#2 best selling', rating:4, price:10650, unit:'per jar', desc:'Our largest and most generous pack.Crafted for big families, businesses,and true CHIBUTTER fans who will never want to run out.', img:'pic8.jpeg' },
+    { id:'p2', name:'Peanut prince', rank:'#1 best selling', rating:5, price:8200, unit:'per jar', desc:'The smart choice for peanut butter lovers.Rich, creamy , and madeb to keep the whole family satisfied', img:'pic9.jpeg' },
+    { id:'p3', name:'Peanut Buddy', rank:'New', rating:4, price:6400, unit:'per roll', desc:'Perfect for everyday enjoyment', img:'chi13.jpeg' },
+    { id:'p4', name:'Peanut Boost', rank:'#3 best selling', rating:5, price:14300, unit:'per jar', desc:'The perfect balance of value and flavor.', img:'chi6.jpeg' },
+    { id:'p5', name:'Peanut Kiss', rank:'Trending', rating:4, price:7100, unit:'per jar', desc:'A small jar packed with creamy goodness.', img:'pic5.jpeg' },
+    { id:'p6', name:'Double Combo', rank:'Quick bite', rating:4, price:3950, unit:'2 jar', desc:'More goodness to share.', img:'pic6-removebg-preview.png' },
+    { id:'p7',name:'fruit Bliss', rank:'Quick bite', rating:4, price:4500, unit:'per roll', desc:'More goodness to share.', img:'chi1.jpeg' },
+    { id:'p8',name:'Golden Blend', rank:'Quick bite', rating:4, price:6500, unit:'per jar', desc:'More goodness to share.', img:'chi7.jpeg' },
+    { id:'p9',name:'Fruit Mix', rank:'Quick bite', rating:4, price:7500, unit:'per jar', desc:'More goodness to share.', img:'chi5.jpeg',  }
+    
+    
+  ];
+
+  const CART_KEY = 'chibutterCart';
+  const DELIVERY_FEE = 1500;
+  const ADDRESS_KEY = 'lifecamp abuja';
+
+  const PAYMENT_INFO = {
+    bank: 'zenth bank',
+    accountNumber: '2211666550',
+    accountName: 'dyke iyegbu oluchi'
+  };
+
+  // EmailJS / imgbb config — same as before
+  const EMAILJS_SERVICE_ID = 'service_9ugz0vq';
+  const EMAILJS_TEMPLATE_ID = 'template_m9yhpuo';
+  const EMAILJS_PUBLIC_KEY = 'M_PKaR0OFap23o1Mz';
+  const ADMIN_EMAIL = 'emmanuellasilva5@gmail.com';
+  const IMGBB_API_KEY = '42018d23e9c2afc16224744929d2c435';
+
+  let uploadedReceipt = null;
+
+  function loadCart(){
+    try{ return JSON.parse(localStorage.getItem(CART_KEY)) || {}; }catch(e){ return {}; }
+  }
+  function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+
+  let cart = loadCart();
+
+  // Step machine: 'cart' | 'address' | 'review' | 'payment'
+  let step = 'cart';
+  const stepHistory = [];
+
+  const STATE_CITIES = {
+    'Lagos': ["Ikeja","Lekki","Epe","Badagry","Lagos Island","Lagos Mainland","Ikorodu","Kosofe","Ibeju Lekki"],
+    'Delta': ["Asaba","Warri","Sapele","Ughelli"],
+    'Edo': ["Benin City","Ekpoma","Auchi","Uromi"],
+    'Ondo': ["Akure","Ondo Town","Owo","Ore"],
+    'Rivers': ["Ogu Bolo","Okrika","Omumma","Opobo","Khana","Gokana","Port Harcourt"],
+    'Federal Capital Territory': ["Abaji","Abuja","Bwari","Gwagwalada","Kuje","Kwali","Lifecamp"],
+    'Anambra': ["Aguata","Anambra East","Anambra West","Awka North","Awka South","Idemili North","Idemili South","Onitsha North","Onitsha South"]
+  };
+
+  function formatNaira(n){ return '₦' + n.toLocaleString('en-NG'); }
+
+  function getSavedAddress(){
+    try{
+      const raw = localStorage.getItem(ADDRESS_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+
+  function updateCartCount(){
+    const totalCount = Object.values(cart).reduce((sum, q) => sum + q, 0);
+    document.getElementById('cartCount').textContent = totalCount;
+  }
+
+  function changeQty(id, delta){
+    if(!cart[id]) return;
+    cart[id] += delta;
+    if(cart[id] <= 0) delete cart[id];
+    saveCart();
+    renderPage();
+    updateCartCount();
+  }
+
+  function removeFromCart(id){
+    delete cart[id];
+    saveCart();
+    renderPage();
+    updateCartCount();
+  }
+
+  function calcTotals(){
+    const ids = Object.keys(cart);
+    const subtotal = ids.reduce((sum, id) => sum + PRODUCTS.find(p => p.id===id).price * cart[id], 0);
+    const delivery = subtotal > 0 ? DELIVERY_FEE : 0;
+    return { subtotal, delivery, total: subtotal + delivery };
+  }
+
+  // ---------- Page router ----------
+  function renderPage(){
+    const title = document.getElementById('pageTitle');
+    const backBtn = document.getElementById('backBtn');
+    backBtn.style.display = stepHistory.length ? 'flex' : 'none';
+
+    if(step === 'cart'){ title.textContent = 'Your cart'; renderCartView(); }
+    else if(step === 'address'){ title.textContent = 'Delivery address'; renderAddressView(); }
+    else if(step === 'review'){ title.textContent = 'Review order'; renderReviewView(); }
+    else if(step === 'payment'){ title.textContent = 'Complete payment'; renderPaymentView(); }
+  }
+
+  function goTo(nextStep){
+    stepHistory.push(step);
+    step = nextStep;
+    renderPage();
+  }
+  function goBack(){
+    if(!stepHistory.length) return;
+    step = stepHistory.pop();
+    renderPage();
+  }
+
+  // ---------- Step 1: Cart view ----------
+  function renderCartView(){
+    const body = document.getElementById('pageBody');
+    const ids = Object.keys(cart);
+    const { subtotal, delivery, total } = calcTotals();
+
+    let itemsHtml;
+    if(ids.length === 0){
+      itemsHtml = `
+        <div class="empty-cart">
+          <i class="bi bi-bag"></i>
+          Your cart is empty.<br>Add something good from the menu.
+          <div><a href="product.html">Browse products</a></div>
+        </div>`;
+    } else {
+      itemsHtml = ids.map(id => {
+        const p = PRODUCTS.find(pr => pr.id === id);
+        const qty = cart[id];
+        return `
+          <div class="cart-line">
+            <img src="${p.img}" onerror="this.style.display='none'">
+            <div class="cart-line-info">
+              <div class="cart-line-name">${p.name}</div>
+              <div class="cart-line-price">${formatNaira(p.price)} each</div>
+              <div class="qty-control">
+                <button onclick="changeQty('${id}', -1)">−</button>
+                <span>${qty}</span>
+                <button onclick="changeQty('${id}', 1)">+</button>
+              </div>
+            </div>
+            <button class="remove-line" onclick="removeFromCart('${id}')" title="Remove">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    body.innerHTML = `
+      <div class="cart-items">${itemsHtml}</div>
+      ${ids.length ? `
+      <div class="cart-summary">
+        <div class="summary-row"><span>Subtotal</span><span>${formatNaira(subtotal)}</span></div>
+        <div class="summary-row"><span>Delivery</span><span>${formatNaira(delivery)}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${formatNaira(total)}</span></div>
+        <button class="checkout-btn" id="checkoutBtn" onclick="startCheckout()">Checkout</button>
+      </div>` : ''}
+    `;
+  }
+
+  function startCheckout(){
+    if(Object.keys(cart).length === 0) return;
+    const saved = getSavedAddress();
+    if(!saved){ goTo('address'); } else { goTo('review'); }
+  }
+
+  // ---------- Step 2: Address form ----------
+  function renderAddressView(){
+    const body = document.getElementById('pageBody');
+    const stateOptions = Object.keys(STATE_CITIES).map(s => `<option value="${s}">${s}</option>`).join('');
+
+    body.innerHTML = `
+      <div class="addr-wrap">
+        <p class="addr-intro">We just need this once — we'll remember it for next time you order.</p>
+        <form id="addressForm" novalidate>
+          <div class="form-group">
+            <label>Country / Region</label>
+            <select id="f-country">
+              <option value="Nigeria">Nigeria</option>
+              <option value="United States">United States</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="Dubai">Dubai</option>
+              <option value="South Africa">South Africa</option>
+            </select>
+          </div>
+          <div class="form-row-split">
+            <div class="form-group" id="grp-firstName">
+              <label>First name</label>
+              <input type="text" id="f-firstName" placeholder="First name">
+              <div class="field-error">Required</div>
+            </div>
+            <div class="form-group" id="grp-surname">
+              <label>Surname</label>
+              <input type="text" id="f-surname" placeholder="Surname">
+              <div class="field-error">Required</div>
+            </div>
+          </div>
+          <div class="form-group" id="grp-phone">
+            <label>Phone number</label>
+            <input type="tel" id="f-phone" placeholder="NG +234 | Enter your number">
+            <div class="field-error">Required</div>
+          </div>
+          <div class="form-group" id="grp-street">
+            <label>Delivery address</label>
+            <input type="text" id="f-street" placeholder="Street number, name and other details">
+            <div class="field-error">Required</div>
+          </div>
+          <div class="form-row-split">
+            <div class="form-group" id="grp-state">
+              <label>State</label>
+              <select id="f-state" onchange="populateCities()">
+                <option value="">Select state</option>
+                ${stateOptions}
+              </select>
+              <div class="field-error">Required</div>
+            </div>
+            <div class="form-group" id="grp-city">
+              <label>City</label>
+              <select id="f-city">
+                <option value="">Select city</option>
+              </select>
+              <div class="field-error">Required</div>
+            </div>
+          </div>
+          <button type="submit" class="save-addr-btn">Save address</button>
+        </form>
+      </div>
+    `;
+
+    document.getElementById('addressForm').addEventListener('submit', saveAddress);
+  }
+
+  function populateCities(){
+    const state = document.getElementById('f-state').value;
+    const citySelect = document.getElementById('f-city');
+    const cities = STATE_CITIES[state] || [];
+    citySelect.innerHTML = `<option value="">Select city</option>` + cities.map(c => `<option value="${c}">${c}</option>`).join('');
+  }
+
+  function saveAddress(e){
+    e.preventDefault();
+    const fields = [
+      { id:'f-firstName', group:'grp-firstName' },
+      { id:'f-surname', group:'grp-surname' },
+      { id:'f-phone', group:'grp-phone' },
+      { id:'f-street', group:'grp-street' },
+      { id:'f-state', group:'grp-state' },
+      { id:'f-city', group:'grp-city' }
+    ];
+    let valid = true;
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const grp = document.getElementById(f.group);
+      if(!el.value.trim()){ grp.classList.add('error'); valid = false; }
+      else{ grp.classList.remove('error'); }
+    });
+    if(!valid) return;
+
+    const address = {
+      country: document.getElementById('f-country').value,
+      firstName: document.getElementById('f-firstName').value.trim(),
+      surname: document.getElementById('f-surname').value.trim(),
+      phone: document.getElementById('f-phone').value.trim(),
+      street: document.getElementById('f-street').value.trim(),
+      state: document.getElementById('f-state').value,
+      city: document.getElementById('f-city').value
+    };
+
+    localStorage.setItem(ADDRESS_KEY, JSON.stringify(address));
+    showToast('Address saved');
+    goTo('review');
+  }
+
+  // ---------- Step 3: Review ----------
+  function renderReviewView(){
+    const body = document.getElementById('pageBody');
+    const addr = getSavedAddress();
+    const ids = Object.keys(cart);
+    const { subtotal, delivery, total } = calcTotals();
+
+    const itemsHtml = ids.map(id => {
+      const p = PRODUCTS.find(pr => pr.id === id);
+      const qty = cart[id];
+      return `
+        <div class="review-item">
+          <div>
+            <div class="review-item-name">${p.name}</div>
+            <div class="review-item-qty">Qty ${qty} · ${formatNaira(p.price)} each</div>
+          </div>
+          <div class="review-item-price">${formatNaira(p.price * qty)}</div>
+        </div>`;
+    }).join('');
+
+    const addrHtml = addr ? `
+      <div class="review-address-box">
+        <button class="edit-addr" onclick="goTo('address')">Edit</button>
+        ${addr.firstName} ${addr.surname}<br>
+        ${addr.street}<br>
+        ${addr.city}, ${addr.state}<br>
+        ${addr.country}<br>
+        ${addr.phone}
+      </div>` : '';
+
+    body.innerHTML = `
+      <div class="review-wrap">
+        <div class="review-section-title">Delivering to</div>
+        ${addrHtml}
+        <div class="review-section-title">Your order</div>
+        <div>${itemsHtml}</div>
+        <div class="cart-summary" style="padding:16px 0 0; border-top:none; background:transparent;">
+          <div class="summary-row"><span>Subtotal</span><span>${formatNaira(subtotal)}</span></div>
+          <div class="summary-row"><span>Delivery</span><span>${formatNaira(delivery)}</span></div>
+          <div class="summary-row total"><span>Total</span><span>${formatNaira(total)}</span></div>
+          <button class="checkout-btn" onclick="goTo('payment')">Proceed</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- Step 4: Payment ----------
+  function renderPaymentView(){
+    const body = document.getElementById('pageBody');
+    const { total } = calcTotals();
+
+    body.innerHTML = `
+      <div class="payment-wrap">
+        <p class="payment-lede">Transfer the exact amount below, then upload a screenshot of your receipt so we can confirm it.</p>
+        <div class="payment-box">
+          <div class="bank-name">${PAYMENT_INFO.bank}</div>
+          <div class="acct-number" id="acctNum">${PAYMENT_INFO.accountNumber}</div>
+          <div class="acct-name">${PAYMENT_INFO.accountName}</div>
+          <button class="copy-btn" onclick="copyAccount()"><i class="bi bi-clipboard"></i> Copy account number</button>
+          <div class="payment-amount-row">
+            <span>Amount due</span>
+            <span>${formatNaira(total)}</span>
+          </div>
+          <div class="receipt-section">
+            <label class="receipt-label">Payment receipt</label>
+            <div id="receiptArea">
+              <label class="receipt-dropzone" for="receiptInput">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span class="receipt-dropzone-text">
+                  <strong>Upload a screenshot</strong>
+                  of your bank transfer receipt
+                </span>
+              </label>
+            </div>
+            <input type="file" id="receiptInput" accept="image/*" onchange="handleReceiptUpload(event)">
+            <div class="receipt-error" id="receiptError">Please upload a receipt image before submitting.</div>
+          </div>
+        </div>
+        <button class="paid-btn" id="submitReceiptBtn" onclick="submitPaymentReceipt()"><i class="bi bi-send-check"></i> Submit for review</button>
+        <p class="payment-note">Your receipt goes straight to our team — you'll get a confirmation as soon as it's reviewed.</p>
+      </div>
+    `;
+  }
+
+  function copyAccount(){
+    navigator.clipboard?.writeText(PAYMENT_INFO.accountNumber).then(() => {
+      showToast('Account number copied');
+    }).catch(() => {
+      showToast('Could not copy — please copy manually');
+    });
+  }
+
+  function handleReceiptUpload(event){
+    const file = event.target.files[0];
+    if(!file) return;
+    if(!file.type.startsWith('image/')){ showToast('Please upload an image file'); return; }
+
+    const reader = new FileReader();
+    reader.onload = function(e){
+      uploadedReceipt = { name: file.name, base64: e.target.result };
+      document.getElementById('receiptError').classList.remove('show');
+      document.getElementById('receiptArea').innerHTML = `
+        <div class="receipt-preview">
+          <img src="${uploadedReceipt.base64}" alt="Receipt preview">
+          <div class="receipt-preview-info">
+            ${uploadedReceipt.name}
+            <span>Ready to submit</span>
+          </div>
+          <button class="receipt-remove" onclick="removeReceipt()" title="Remove"><i class="bi bi-x-lg"></i></button>
+        </div>
+      `;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeReceipt(){
+    uploadedReceipt = null;
+    document.getElementById('receiptArea').innerHTML = `
+      <label class="receipt-dropzone" for="receiptInput">
+        <i class="bi bi-cloud-arrow-up"></i>
+        <span class="receipt-dropzone-text">
+          <strong>Upload a screenshot</strong>
+          of your bank transfer receipt
+        </span>
+      </label>
+    `;
+    document.getElementById('receiptInput').value = '';
+  }
+
+  async function submitPaymentReceipt(){
+    if(!uploadedReceipt){
+      document.getElementById('receiptError').classList.add('show');
+      showToast('Add your receipt image first');
+      return;
+    }
+
+    const addr = getSavedAddress() || {};
+    const ids = Object.keys(cart);
+    const { total } = calcTotals();
+    const orderSummary = ids.map(id => {
+      const p = PRODUCTS.find(pr => pr.id === id);
+      return `${p.name} x${cart[id]} — ${formatNaira(p.price * cart[id])}`;
+    }).join('\n');
+
+    const btn = document.getElementById('submitReceiptBtn');
+    btn.disabled = true;
+    btn.classList.add('sending');
+
+    if(typeof emailjs === 'undefined' || EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID'){
+      console.warn('EmailJS is not configured. Set EMAILJS_SERVICE_ID / TEMPLATE_ID / PUBLIC_KEY at the top of the script.');
+      finishOrderSuccess();
+      return;
+    }
+
+    try{
+      let receiptLink = '';
+
+      if(IMGBB_API_KEY !== 'YOUR_IMGBB_KEY'){
+        btn.innerHTML = `<i class="bi bi-arrow-repeat"></i> Uploading receipt...`;
+        const base64Only = uploadedReceipt.base64.split(',')[1];
+        const form = new FormData();
+        form.append('key', IMGBB_API_KEY);
+        form.append('image', base64Only);
+
+        const uploadRes = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: form });
+        const uploadData = await uploadRes.json();
+        if(!uploadData.success){ throw new Error(uploadData.error?.message || 'Image upload failed'); }
+        receiptLink = uploadData.data.url;
+      } else {
+        console.warn('IMGBB_API_KEY is not set — sending without a receipt link.');
+      }
+
+      btn.innerHTML = `<i class="bi bi-arrow-repeat"></i> Sending...`;
+
+      const templateParams = {
+        to_email: ADMIN_EMAIL,
+        customer_name: `${addr.firstName || ''} ${addr.surname || ''}`.trim(),
+        customer_phone: addr.phone || '',
+        delivery_address: `${addr.street || ''}, ${addr.city || ''}, ${addr.state || ''}, ${addr.country || ''}`,
+        order_summary: orderSummary,
+        order_total: formatNaira(total),
+        receipt_image_url: receiptLink || 'Not uploaded — see attachment settings'
+      };
+
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+      finishOrderSuccess();
+
+    } catch(err){
+      console.error('Submit error:', err);
+      btn.disabled = false;
+      btn.classList.remove('sending');
+      btn.innerHTML = `<i class="bi bi-send-check"></i> Submit for review`;
+      const detail = (err && (err.text || err.message)) ? `: ${err.text || err.message}` : '';
+      showToast(`Send failed${detail}`);
+    }
+  }
+
+  function finishOrderSuccess(){
+    showSuccessModal();
+    cart = {};
+    saveCart();
+    uploadedReceipt = null;
+    stepHistory.length = 0;
+    step = 'cart';
+    updateCartCount();
+  }
+
+  function showSuccessModal(){ document.getElementById('successOverlay').classList.add('open'); }
+  function closeSuccessModal(){
+    document.getElementById('successOverlay').classList.remove('open');
+    renderPage();
+  }
+
+  let toastTimer;
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.innerHTML = `<i class="bi bi-check-circle"></i> ${msg}`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  if(typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY'){
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+  }
+
+  updateCartCount();
+  renderPage();
+
+  function showSidebar(){ document.querySelector('.sidebar').style.display = 'flex'; }
+  function hidesidebar(){ document.querySelector('.sidebar').style.display = 'none'; }
+</script>
+
+</body>
+</html>

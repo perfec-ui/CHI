@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>product</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --cream:#FBF3E7;
+    --bisque:#ffe4c4;
+    --ink:#1f1b16;
+    --ink-soft:#6b6056;
+    --rust:#a8926f;
+    --rust-deep:#8e7350;
+    --line: rgba(31,27,22,0.10);
+    --card-radius:18px;
+    --good:#3f7350;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @keyframes pageFadeIn{
+    from{ opacity:0; transform:translateY(12px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .scroll-fade{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .65s ease-out, transform .65s ease-out;
+  }
+  .scroll-fade.is-visible{ opacity:1; transform:translateY(0); }
+  body{
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    animation:pageFadeIn .55s ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce){ body{ animation:none; } .scroll-fade{ opacity:1; transform:none; transition:none; } }
+
+  a{text-decoration:none;}
+
+  /* ---------- Top bar ---------- */
+  .shop-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 40px;
+    background-color: var(--bisque);
+    box-shadow: 0 3px 5px rgba(0,0,0,0.08);
+    position: sticky;
+    top:0;
+    z-index: 500;
+  }
+  .sidebar{
+    display:none;
+  }
+  ul li:last-child{
+    display: none;
+  }
+  .brand-mark{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:1.4rem;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+  .brand-mark span{ color: var(--rust-deep); }
+
+  .cart-trigger{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background: var(--ink);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:50px;
+    font-size:0.85rem;
+    font-weight:600;
+    cursor:pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .cart-trigger:hover{ background: var(--rust-deep); transform: translateY(-1px); color:#fff; }
+  .cart-count{
+    background:#fff;
+    color: var(--ink);
+    font-size:0.7rem;
+    font-weight:700;
+    width:20px; height:20px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ---------- Page header ---------- */
+  .shop-header{
+    max-width: 1200px;
+    margin: 56px auto 36px;
+    padding: 0 40px;
+  }
+  .home{
+    color: #1f1b16;
+  }
+  .home:hover{
+    color: orange;
+  }
+  .eyebrow{
+    font-size:0.75rem;
+    font-weight:600;
+    letter-spacing: 2.5px;
+    text-transform:uppercase;
+    color: var(--rust-deep);
+    margin-bottom: 10px;
+    display:block;
+  }
+  .shop-header h1{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height:1.1;
+    max-width: 620px;
+  }
+  .shop-header p{
+    color: var(--ink-soft);
+    max-width: 520px;
+    margin-top: 14px;
+    font-size:0.98rem;
+    line-height:1.6;
+  }
+
+  /* ---------- Filter pills ---------- */
+  .pill-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:28px;
+  }
+  .pill{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,0.5);
+    padding:7px 16px;
+    border-radius:50px;
+    font-size:0.8rem;
+    font-weight:500;
+    color: var(--ink-soft);
+    cursor:pointer;
+    transition: 0.2s;
+  }
+  .pill.active, .pill:hover{
+    background: var(--ink);
+    color:#fff;
+    border-color: var(--ink);
+  }
+
+  /* ---------- Product grid ---------- */
+  .product-grid{
+    max-width:1200px;
+    margin: 10px auto 80px;
+    padding: 0 40px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  
+
+  .product-card{
+    background:#fff;
+    border-radius: var(--card-radius);
+    overflow:hidden;
+    border:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .product-card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 18px 30px rgba(31,27,22,0.10);
+  }
+
+  .product-media{
+    position:relative;
+    height: 210px;
+    background: linear-gradient(160deg, #e8d8b8, #bfa882);
+    overflow:hidden;
+  }
+  .product-media img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .badge-rank{
+    position:absolute;
+    top:12px; left:12px;
+    background: rgba(31,27,22,0.78);
+    color:#fff;
+    font-size:0.7rem;
+    font-weight:600;
+    padding:5px 11px;
+    border-radius:50px;
+    letter-spacing:0.4px;
+  }
+  .badge-fave{
+    position:absolute;
+    top:12px; right:12px;
+    width:34px; height:34px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.85);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--rust-deep);
+    cursor:pointer;
+    border:none;
+    font-size:1rem;
+  }
+
+  .product-body{
+    padding: 18px 20px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:1;
+  }
+  .product-name{
+    font-family:'Playfair Display', serif;
+    font-weight:600;
+    font-size:1.15rem;
+    color: var(--ink);
+  }
+  .stars{
+    color: var(--rust-deep);
+    font-size:0.85rem;
+    letter-spacing:2px;
+  }
+  .product-desc{
+    color: var(--ink-soft);
+    font-size:0.82rem;
+    line-height:1.5;
+    margin-top:2px;
+  }
+
+  .product-footer{
+    margin-top:auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .price{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:1.25rem;
+  }
+  .price small{
+    font-family:'Inter', sans-serif;
+    font-weight:500;
+    font-size:0.7rem;
+    color: var(--ink-soft);
+    display:block;
+  }
+
+  .add-btn{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    background: var(--ink);
+    color:#fff;
+    border:none;
+    padding:9px 16px;
+    border-radius:50px;
+    font-size:0.82rem;
+    font-weight:600;
+    cursor:pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .add-btn:hover{ background: var(--rust-deep); }
+  .add-btn:active{ transform: scale(0.95); }
+  .add-btn.in-cart{
+    background:#3f7350;
+  }
+
+  .toast{
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color:#fff;
+    padding: 12px 22px;
+    border-radius:50px;
+    font-size:0.85rem;
+    font-weight:500;
+    opacity:0;
+    pointer-events:none;
+    transition: 0.3s ease;
+    z-index: 1000;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media(max-width: 900px){
+    .product-grid{ grid-template-columns: repeat(2,1fr); }
+    .shop-nav{ padding:16px 20px; gap:12px; flex-wrap:wrap; }
+    .shop-header{ padding:0 20px; }
+  }
+  @media(min-width:768px) and (max-width:1024px){
+    .shop-nav{ padding:16px 28px; }
+    .shop-nav > ul:not(.sidebar){ gap:4px; }
+    .shop-nav > ul:not(.sidebar) a{ padding:0 16px; }
+    .shop-header{ margin:46px auto 32px; padding:0 28px; }
+    .shop-header h1{ max-width:680px; }
+    .product-grid{ grid-template-columns:repeat(2, 1fr); padding:0 28px; gap:24px; }
+    .product-media{ height:220px; }
+    .product-body{ padding:16px; }
+    
+  }
+  @media( max-width:992px){
+    ul li:last-child{
+      display: block;
+    }
+  }
+  @media(max-width: 560px){
+    .product-grid{ grid-template-columns: 1fr; padding:0 20px; }
+    .shop-nav{ justify-content:center; padding:14px 16px; }
+    .brand-mark{ margin-right:auto; }
+    .shop-nav .home{ font-size:0.85rem; }
+    .cart-trigger{ padding:9px 14px; }
+    .shop-header{ margin:38px auto 26px; }
+    .product-media{ height:230px; }
+  }
+  @media(max-width:800px){
+    .shop-nav{
+        justify-content:space-between;
+        flex-wrap:nowrap;
+        gap:0;
+        padding:12px 16px;
+    }
+    .shop-nav > ul:not(.sidebar){
+        width:100%;
+        min-width:0;
+        gap:6px;
+    }
+    .hideOnMobile{
+        display: none;
+    }
+    .logo-item{ display:block; margin-right:auto; height:44px; }
+    .logo-item img{ width:72px; }
+    .logo-item a{ padding:0 4px 0 0; }
+    .cart-nav-item{ height:44px; display:flex; align-items:center; }
+    .cart-nav-item{ margin-left:0; }
+    .cart-trigger{ gap:6px; padding:9px 11px; }
+    .shop-nav > ul:not(.sidebar) > li:last-child a{ padding:0 8px; }
+}
+
+  .sidebar{
+position: fixed;
+top:0;
+right:0;
+height:100vh;
+width: 250px;
+z-index:999;
+background-color:rgba( 255, 255, 255,0.2);
+background: whitesmoke;
+box-shadow: -10px 0 10px rgba(0, 0, 0, 0.1);
+display: none;
+flex-direction:column;
+align-items: flex-start;
+justify-content: flex-start;
+
+}
+
+.sidebar li{
+width: 100%;
+
+}
+.sidebar a{
+width: 100%;
+}
+  .logo-item img{ display:block; width:80px; height:auto; }
+  .sidebar .sidebar-logo{ padding:14px 30px 8px; }
+  .sidebar .sidebar-logo img{ display:block; width:90px; height:auto; }
+nav ul{
+    width:auto;
+    list-style: none;
+    display:flex;
+    justify-content:flex-end ;
+    align-items: center;
+    flex:1;
+    gap:8px;
+
+}
+  .shop-nav > ul:not(.sidebar) .logo-item{ margin-right:auto; }
+  .shop-nav > ul:not(.sidebar) .logo-item a{ padding-left:0; }
+  .cart-nav-item{ margin-left:16px; flex-shrink:0; }
+nav li{
+    height: 50px;
+}
+nav a{
+    height: 100%;
+    padding: 0 30px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    color: black;
+
+}
+/* footer */
+.site-footer{
+  margin-top: 72px;
+  padding: 48px 40px 22px;
+  background: #241b14;
+  color: #fdf5ea;
+  font-family: 'Inter', sans-serif;
+}
+.footer-content{
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 36px;
+}
+.footer-logo{
+  display: inline-block;
+  margin-bottom: 14px;
+}
+.footer-logo img{ display:block; width:96px; height:auto; }
+.footer-about{
+  max-width: 310px;
+  color: rgba(253,245,234,.72);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+.footer-title{
+  margin: 4px 0 14px;
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+}
+.footer-links{
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.footer-links li{ margin: 0 0 10px; }
+.footer-links a{
+  color: rgba(253,245,234,.72);
+  text-decoration:none;
+  font-size:.9rem;
+}
+.footer-links a:hover{ color:#fff; }
+.footer-phone{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.footer-phone svg{
+  width:16px;
+  height:16px;
+  fill:currentColor;
+}
+.footer-bottom{
+  max-width:1200px;
+  margin:36px auto 0;
+  padding-top:18px;
+  border-top:1px solid rgba(253,245,234,.18);
+  color:rgba(253,245,234,.55);
+  font-size:.78rem;
+}
+
+</style>
+</head>
+<body>
+
+  <nav class="shop-nav">
+     <ul class="sidebar">
+            <li class="sidebar-logo"><a href="index.html"><img src="ch1-removebg-preview.png" alt="CHIBUTTER home"></a></li>
+            <li onclick=hidesidebar()><a href="#"><svg xmlns="http://www.w3.org/2000/svg" height="24px"
+                        viewBox="0 -960 960 960" width="24px" fill="#000">
+                        <path
+                            d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+                    </svg></a></li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="product.html">Product</a></li>
+            
+        </ul>
+        <ul>
+            <li class="logo-item"><a href="profit2.html"><img src="ch1-removebg-preview.png" alt="CHIBUTTER home"></a></li>
+                        <li class="hideOnMobile"><a href="index.html">Home</a></li>
+            <li class="hideOnMobile"><a href="about.html">About</a></li>
+            <li class="hideOnMobile"><a href="product.html">Product</a></li>
+           
+            <li class="cart-nav-item">
+              <a class="cart-trigger" href="cart.html" aria-label="Open cart">
+                <i class="bi bi-bag"></i>
+                Cart
+                <span class="cart-count" id="cartCount">0</span>
+              </a>
+            </li>
+            <li onclick=showSidebar()><a href="#"><svg xmlns="http://www.w3.org/2000/svg" height="26px"
+                        viewBox="0 -960 960 960" width="26px" fill="#000">
+                        <path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
+                    </svg></a></li>
+        </ul>
+    
+  </nav>
+  
+  <header class="shop-header">
+    <span class="eyebrow">Best selling · this week</span>
+    <h1>CHIBUTTER worth sharing ,every spoonful tells a story. </h1>
+    <p>Creamy, nutritious peanut butter made for every home.Rich in protein,natrurally delicious, and perfect for every meal.</p>
+
+    <div class="pill-row">
+      <span class="pill active">All</span>
+      <span class="pill">100% NATURAL</span>
+      <span class="pill">RICH IN PROTEIN</span>
+      <span class="pill">CHIBUTTER COLLECTION</span>
+    </div>
+  </header>
+
+  <main class="product-grid" id="productGrid"></main>
+
+  <div class="toast" id="toast"></div>
+
+  
+<footer class="site-footer">
+  <div class="footer-content">
+    <div>
+      <a class="footer-logo" href="index2.html" aria-label="CHIBUTTER home">
+        <img src="ch1-removebg-preview.png" alt="CHIBUTTER">
+      </a>
+      <p class="footer-about">Creamy, nourishing peanut butter made for everyday goodness and growing smiles.</p>
+    </div>
+
+    <div>
+      <h2 class="footer-title">Explore</h2>
+      <ul class="footer-links">
+        <li><a href="index2.html">Home</a></li>
+        <li><a href="about.html">About us</a></li>
+        <li><a href="product.html">Products</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-title">Get in touch</h2>
+      <ul class="footer-links">
+        <li><a class="footer-phone" href="tel:+2347037526070" aria-label="Call CHIBUTTER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.5 3 3.9 5.4 6.9 6.9l2.3-2.3c.3-.3.7-.4 1.1-.3 1.2.4 2.4.6 3.7.6.6 0 1 .4 1 1V21c0 .6-.4 1-1 1C10.8 22 2 13.2 2 2.4c0-.6.4-1 1-1h4.3c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.7.1.4 0 .8-.3 1.1L6.6 10.8Z"/></svg>+234 7037526070</a></li>
+        <li><a href="mailto:emmanuellasilva5@gmail.com?subject=CHIBUTTER%20Enquiry&amp;body=Hello%20CHIBUTTER%2C%0A%0A">emmanuellasilva5@gmail.com</a></li>
+        <li><a href="product.html">Shop CHIBUTTER</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2026 CHIBUTTER. Made with care.</div>
+</footer>
+
+
+<script>
+  // ---- Product data ----
+  const PRODUCTS = [
+    { id:'p1', name:'Peanut king', rank:'#2 best selling', rating:4, price:10650, unit:'per jar', desc:'Our largest and most generous pack.Crafted for big families, businesses,and true CHIBUTTER fans who will never want to run out.', img:'pic8.jpeg' },
+    { id:'p2', name:'Peanut prince', rank:'#1 best selling', rating:5, price:8200, unit:'per jar', desc:'The smart choice for peanut butter lovers.Rich, creamy , and madeb to keep the whole family satisfied', img:'pic9.jpeg' },
+    { id:'p3', name:'Peanut Buddy', rank:'New', rating:4, price:6400, unit:'per roll', desc:'Perfect for everyday enjoyment', img:'chi13.jpeg' },
+    { id:'p4', name:'Peanut Boost', rank:'#3 best selling', rating:5, price:14300, unit:'per jar', desc:'The perfect balance of value and flavor.', img:'chi6.jpeg' },
+    { id:'p5', name:'Peanut Kiss', rank:'Trending', rating:4, price:7100, unit:'per jar', desc:'A small jar packed with creamy goodness.', img:'pic5.jpeg' },
+    { id:'p6', name:'Double Combo', rank:'Quick bite', rating:4, price:3950, unit:'2 jar', desc:'More goodness to share.', img:'pic6-removebg-preview.png' },
+    { id:'p7',name:'fruit Bliss', rank:'Quick bite', rating:4, price:4500, unit:'per roll', desc:'More goodness to share.', img:'chi1.jpeg' },
+    { id:'p8',name:'Golden Blend', rank:'Quick bite', rating:4, price:6500, unit:'per jar', desc:'More goodness to share.', img:'chi7.jpeg' },
+    { id:'p9',name:'Fruit Mix', rank:'Quick bite', rating:4, price:7500, unit:'per jar', desc:'More goodness to share.', img:'chi5.jpeg',  }
+    
+  ];
+ 
+  
+
+  // footer
+  
+  
+
+  // ---- Cart is stored in localStorage so cart.html sees the same data ----
+  const CART_KEY = 'chibutterCart';
+
+  function loadCart(){
+    try{
+      return JSON.parse(localStorage.getItem(CART_KEY)) || {};
+    }catch(e){ return {}; }
+  }
+  function saveCart(cart){
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }
+
+  let cart = loadCart();
+
+  function formatNaira(n){
+    return '₦' + n.toLocaleString('en-NG');
+  }
+
+  function renderProducts(){
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="product-card">
+        <div class="product-media">
+          <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
+          <span class="badge-rank">${p.rank}</span>
+          <button class="badge-fave" title="Save"><i class="bi bi-heart"></i></button>
+        </div>
+        <div class="product-body">
+          <div class="product-name">${p.name}</div>
+          <div class="stars">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</div>
+          <div class="product-desc">${p.desc}</div>
+          <div class="product-footer">
+           <div class="price">${formatNaira(p.price)}<small>${p.unit}</small></div>
+            <button class="add-btn" id="btn-${p.id}" onclick="addToCart('${p.id}')">
+              <i class="bi bi-cart-plus"></i> Add
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  
+
+  function addToCart(id){
+    cart[id] = (cart[id] || 0) + 1;
+    saveCart(cart);
+
+    const product = PRODUCTS.find(p => p.id === id);
+    showToast(`${product.name} added to cart`);
+
+    const btn = document.getElementById(`btn-${id}`);
+    btn.classList.add('in-cart');
+    btn.innerHTML = `<i class="bi bi-check2"></i> Added`;
+    setTimeout(() => {
+      btn.classList.remove('in-cart');
+      btn.innerHTML = `<i class="bi bi-cart-plus"></i> Add`;
+    }, 900);
+
+    updateCartCount();
+  }
+
+  function updateCartCount(){
+    const totalCount = Object.values(cart).reduce((sum, q) => sum + q, 0);
+    document.getElementById('cartCount').textContent = totalCount;
+  }
+
+  let toastTimer;
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.innerHTML = `<i class="bi bi-check-circle"></i> ${msg}`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  renderProducts();
+  updateCartCount();
+
+  const productSections = document.querySelectorAll('.shop-header, #productGrid');
+  const productRevealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle('is-visible', entry.isIntersecting);
+    });
+  }, { threshold: 0.12 });
+
+  productSections.forEach(section => {
+    section.classList.add('scroll-fade');
+    productRevealObserver.observe(section);
+  });
+</script>
+ <script>
+    function showSidebar() {
+            const sidebar = document.querySelector('.sidebar')
+            sidebar.style.display = 'flex'
+        }
+
+        function hidesidebar() {
+            const sidebar = document.querySelector('.sidebar')
+            sidebar.style.display = 'none'
+
+        }
+      </script>
+
+</body>
+</html>
